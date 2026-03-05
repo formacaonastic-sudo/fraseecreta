@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Descobre a Frase</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background: linear-gradient(135deg,#6CC24A,#A8E6A1);
+display:flex;
+flex-direction:column;
+align-items:center;
+min-height:100vh;
+}
+
+/* HEADER COM IMAGEM À ESQUERDA */
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  margin-top:20px;
+  margin-bottom:20px;
+  width:90%;
+  max-width:900px;
+}
+
+.header img{
+  width:160px;
+  margin-right:20px;
+}
+
+.titles h1{
+  font-size:20px;
+  color:#000000
+  margin:0;
+}
+
+.titles h2{
+  font-size:40px;
+  margin:5px 0 0 0;
+  color:#0000ff;
+  font-weight:normal;
+}
+
+.container{
+background:white;
+padding:50px;
+border-radius:25px;
+box-shadow:0 8px 30px rgba(0,0,0,0.25);
+text-align:center;
+width:95%;
+max-width:1100px;
+position:relative;
+}
+
+.shuffled-phrase{
+font-size:40px;
+margin-bottom:35px;
+line-height:1.4;
+}
+
+textarea{
+font-size:34px;
+padding:20px;
+width:98%;
+border-radius:18px;
+border:2px solid #333;
+margin-bottom:30px;
+min-height:90px;
+}
+
+button{
+font-size:30px;
+padding:16px 30px;
+border-radius:12px;
+border:none;
+background:#4CAF50;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+background:#3e8e41;
+}
+
+.feedback{
+font-size:28px;
+margin-top:15px;
+height:40px;
+}
+
+.progress{
+margin-top:10px;
+font-size:22px;
+}
+
+#progressBar{
+width:100%;
+height:22px;
+background:#ddd;
+border-radius:10px;
+margin-top:10px;
+overflow:hidden;
+}
+
+#progressFill{
+height:100%;
+width:0%;
+background:#4CAF50;
+transition:width 0.5s;
+}
+
+.medal-final{
+font-size:55px;
+margin-top:20px;
+}
+
+/* CHECK ANIMADO */
+#bigCheck{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%) scale(0);
+font-size:200px;
+opacity:0;
+pointer-events:none;
+}
+
+@keyframes checkPop{
+0%{
+transform:translate(-50%,-50%) scale(0);
+opacity:0;
+}
+50%{
+transform:translate(-50%,-50%) scale(2);
+opacity:1;
+}
+100%{
+transform:translate(-50%,-50%) scale(1);
+opacity:0;
+}
+}
+
+.showCheck{
+animation:checkPop 0.9s ease;
+}
+
+/* Developers */
+.developer-credit{
+font-size:18px;
+text-align:center;
+margin-top:20px;
+color:#333;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <img src="https://png.pngtree.com/png-clipart/20240617/original/pngtree-kids-holding-open-books-and-reading-png-image_15348941.png" alt="Livro Infantil">
+  <div class="titles">
+    <h1>Recurso Digital Desenvolvido por professor Mário Menezes</h1>
+    <h2>DESCOBRE A FRASE SECRETA!!!</h2>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="shuffled-phrase" id="shuffledPhrase"></div>
+
+<div id="bigCheck">✅</div>
+
+<textarea id="userInput" placeholder="Digite a frase correta"></textarea>
+
+<br>
+
+<button onclick="checkPhrase()">Enviar</button>
+
+<div class="feedback" id="feedback"></div>
+
+<div class="progress" id="progress"></div>
+
+<div id="progressBar">
+<div id="progressFill"></div>
+</div>
+
+<div class="medal-final" id="medalFinal"></div>
+
+<button id="restartBtn" onclick="reiniciarJogo()" style="display:none;margin-top:20px;">
+🔄 Recomeçar
+</button>
+
+</div>
+
+<div class="developer-credit">
+Desenvolvido por Professor Mário Menezes email:mario_menezes2009@edu.madeira.gov.pt
+</div>
+
+<script>
+
+let phrases = [
+"A tia dá o dado ao Pepe.",
+"É o tapete e o patito.",
+"A Lili tapa o pote.",
+"A mãe leva a mala.",
+"O dado é do pai.",
+"O Tito pula.",
+"A Lili tapa o patito.",
+"O pato e o pateta.",
+"É a Lita e a lua.",
+"O pai tapou a lata.",
+"O pateta papa a lula.",
+"A Lili e o loto.",
+"O Tito e o loto.",
+"A vaca e a vela.",
+"A Mimi e a mota.",
+"O Vilela e a vela.",
+"A pata leva o patito.",
+"A teia e o dado.",
+"A mala é da mãe.",
+"O Dudu e a Didi.",
+"O dedo do pai dói.",
+"A bola é do pai do Vilela.",
+"A Milu e o dado.",
+"A caneta é azul.",
+"A lupa é da mãe da Mimi.",
+"A gata é amiga confortável.",
+"O gato é do Tito.",
+"O cão pula e o pato pia.",
+"A vaca é do pai do Tito.",
+"O cão é do tio do Pepe.",
+"A lula é boa.",
+"A janela da tia Milu caiu.",
+"A menina e a bola.",
+"O menino leva a mala e a bola.",
+"O pato nada no lago.",
+"A gola do tio Ivo.",
+"O ovo é do patito.",
+"A lata e a lupa.",
+"O gato é do pai da Didi.",
+"O gato come e o cão pula.",
+"A cama é da tia Rita.",
+"O rato e o ratito.",
+"A lua e a lupa.",
+"O Ivo e o ratito.",
+"A menina come a lula e bebe sumo.",
+"O ratito e a roda.",
+"A bola rola e cão pula.",
+"O rato rói a bola.",
+"A menina come banana.",
+"O menino bebe água.",
+"O sapo pula alto.",
+"A vaca come e o patito pia.",
+"O gato é do tio Viola.",
+"A menina tem uma bola e o menino uma vela.",
+"O menino tem um jipe.",
+"O ratito rói o tapete.",
+"A escola é bonita.",
+"O menino vai no jipe do tio Rui.",
+"A menina leva o dado e a mala.",
+"O dado é da tia Mimi e o tapete é do pateta.",
+"A menina e o menino.",
+"O menino leva a mota do pai.",
+"A menina e o sapo.",
+"O sapato é do pai.",
+"O sino toca.",
+"O sapo e o sapato.",
+"A menina leva o gato da tia Didi.",
+"O menino pula no lago.",
+"A árvore é bela.",
+"O menino leva a bola.",
+"A menina leva o boneco.",
+"O sol e a lua.",
+"A lua e o jipe.",
+"O gato é amigo do cão.",
+"A menina é amiga do ratito.",
+"O menino lava as mãos.",
+"O cachorro abana a cauda.",
+"A menina leva oo cão e o gato.",
+"O menino toca o sino.",
+"A menina bebe sumo e come a nata.",
+"O menino é amigo do pai do Tito.",
+"A menina come o pão e bebe sumo.",
+"O pássaro pia no lago.",
+"A menina leva a flor.",
+"O menino levao lápis.",
+"O cão fica animado.",
+"A menina come bolo.",
+"O menino come pão.",
+"O gato bebe leite.",
+"A menina toma leite.",
+"O menino é amigo do Tito.",
+"O menino leva o rato e o ratito.",
+"A menina vai no jipe da tia da Mimi.",
+"O menino pula o lago.",
+"A menina leva a lula na mala.",
+"O carro é da Rita.",
+"A menina é a mãe da Ana.",
+"O menino mete a data.",
+"A menina come o queque.",
+"O sol e a lua.",
+"A lua e a lupa são do pai.",
+"O menino pula a corda.",
+"A menina joga à bola.",
+"O gato come o  rato.",
+"A menina leva a mala da tia Lili.",
+"O menino e o sapato.",
+"A menina come a papa.",
+"O menino come banana."
+];
+
+function shuffleArray(array){
+for(let i=array.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[array[i],array[j]]=[array[j],array[i]];
+}
+return array;
+}
+
+let phrasesShuffled=shuffleArray([...phrases]);
+
+let current=0;
+let score=0;
+let erros=0;
+
+const somAcerto=new Audio("https://www.soundjay.com/buttons/sounds/button-4.mp3");
+const somErro=new Audio("https://www.soundjay.com/buttons/sounds/button-10.mp3");
+
+function shuffleWords(phrase){
+const words=phrase.split(" ");
+for(let i=words.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[words[i],words[j]]=[words[j],words[i]];
+}
+return words.join(" ");
+}
+
+function atualizarBarra(){
+let percent=(current/phrasesShuffled.length)*100;
+document.getElementById("progressFill").style.width=percent+"%";
+}
+
+function loadPhrase(){
+if(current<phrasesShuffled.length){
+document.getElementById("shuffledPhrase").innerText=
+shuffleWords(phrasesShuffled[current]);
+document.getElementById("userInput").value="";
+document.getElementById("feedback").innerText="";
+document.getElementById("progress").innerText=
+"Frase "+(current+1)+" de "+phrasesShuffled.length+
+" | Acertos: "+score;
+document.getElementById("userInput").focus();
+atualizarBarra();
+}
+}
+
+function checkPhrase(){
+const userText=document.getElementById("userInput").value.trim();
+if(userText===phrasesShuffled[current]){
+
+const check=document.getElementById("bigCheck");
+check.classList.remove("showCheck");
+void check.offsetWidth;
+check.classList.add("showCheck");
+
+somAcerto.play();
+
+score++;
+erros=0;
+document.getElementById("feedback").style.color="green";
+document.getElementById("feedback").innerText="Muito bem!";
+
+current++;
+if(current<phrasesShuffled.length){
+setTimeout(loadPhrase,1000);
+}else{
+finalJogo();
+}
+
+}else{
+somErro.play();
+erros++;
+document.getElementById("feedback").style.color="red";
+if(erros>=3){
+document.getElementById("feedback").innerText=
+"A frase correta era: "+phrasesShuffled[current];
+current++;
+erros=0;
+setTimeout(loadPhrase,2000);
+}else{
+document.getElementById("feedback").innerText="Tente novamente";
+}
+}
+}
+
+function finalJogo(){
+let medal="";
+if(score===phrasesShuffled.length){
+medal="🥇 Ouro";
+}else if(score>=phrasesShuffled.length*0.6){
+medal="🥈 Prata";
+}else{
+medal="🥉 Bronze";
+}
+
+document.getElementById("shuffledPhrase").innerText="Parabéns! 🎉";
+document.getElementById("userInput").style.display="none";
+document.querySelector("button").style.display="none";
+document.getElementById("feedback").innerText=
+"Acertou "+score+" de "+phrasesShuffled.length;
+document.getElementById("medalFinal").innerText=medal;
+document.getElementById("restartBtn").style.display="inline-block";
+}
+
+function reiniciarJogo(){
+current=0;
+score=0;
+erros=0;
+phrasesShuffled=shuffleArray([...phrases]);
+document.getElementById("userInput").style.display="block";
+document.querySelector("button").style.display="inline-block";
+document.getElementById("restartBtn").style.display="none";
+document.getElementById("medalFinal").innerText="";
+loadPhrase();
+}
+
+loadPhrase();
+
+</script>
+
+</body>
+</html>
